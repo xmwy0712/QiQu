@@ -40,9 +40,11 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.nio.charset.StandardCharsets;
 
 /**
  * 齐取唯一新手引导、关于弹窗与自愿支持入口。
@@ -52,6 +54,7 @@ import java.lang.ref.WeakReference;
  * 引导为四步互动演示：点选示例平台模拟登录、点示例按钮模拟同步、点待取件示例卡片查看
  * 示例取件码和位置，再点击下一步进入仅展示探索提示的第四页；全部为本地界面状态，不登录真实账号、不发起同步、不读取用户数据。
  * 支持作者按钮只在 APK 内 assets/donation.png 存在且可完整解码时创建，仅访问应用内置资源。
+ * 许可协议弹窗仅以 UTF-8 读取 APK 内 assets/LICENSE.zh.txt 与 LICENSE.en.txt，不联网、无需用户确认。
  * 全部界面使用原生控件与 Canvas 线条图标动态构建，不依赖第三方库或 XML 资源。
  */
 final class WelcomeGuide {
@@ -65,6 +68,9 @@ final class WelcomeGuide {
 
     /** AssetManager 相对 assets 目录的路径，即 assets/donation.png。 */
     private static final String DONATION_ASSET = "donation.png";
+    /** AssetManager 相对 assets 目录的路径，即 assets/LICENSE.zh.txt 与 assets/LICENSE.en.txt。 */
+    private static final String LICENSE_ZH_ASSET = "LICENSE.zh.txt";
+    private static final String LICENSE_EN_ASSET = "LICENSE.en.txt";
 
     private static final int STEP_COUNT = 4;
     private static final String[] STEP_TITLES = {
@@ -82,6 +88,7 @@ final class WelcomeGuide {
     private static WeakReference<Dialog> sGuideDialog;
     private static WeakReference<Dialog> sAboutDialog;
     private static WeakReference<Dialog> sDonationDialog;
+    private static WeakReference<Dialog> sLicenseDialog;
 
     private WelcomeGuide() {
     }
@@ -120,7 +127,7 @@ final class WelcomeGuide {
         showGuideDialog(a, resolveColors(a, c), false);
     }
 
-    /** 设置页打开关于弹窗：齐取、应用版本、作者版权与可选的自愿支持入口。 */
+    /** 设置页打开关于弹窗：齐取、应用版本、作者版权、许可协议与可选的自愿支持入口。 */
     static void about(Activity a, HomeTheme.Colors c) {
         if (a == null) return;
         if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -932,6 +939,7 @@ final class WelcomeGuide {
     private static void showAboutDialog(final Activity a, final HomeTheme.Colors c) {
         dismissWeak(sAboutDialog);
         dismissWeak(sDonationDialog);
+        dismissWeak(sLicenseDialog);
         final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(true);
@@ -1014,6 +1022,18 @@ final class WelcomeGuide {
         content.addView(copyright, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        TextView license = makeSecondaryButton(a, c, "许可协议");
+        LinearLayout.LayoutParams licenseLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        licenseLp.topMargin = dp(a, 16);
+        license.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showLicenseDialog(a, c);
+            }
+        });
+        content.addView(license, licenseLp);
+
         if (hasValidDonationAsset(a)) {
             TextView support = makeSecondaryButton(a, c, "自愿支持作者");
             LinearLayout.LayoutParams supportLp = new LinearLayout.LayoutParams(
@@ -1058,6 +1078,7 @@ final class WelcomeGuide {
             @Override
             public void onDismiss(DialogInterface unused) {
                 dismissWeak(sDonationDialog);
+                dismissWeak(sLicenseDialog);
                 clearIfSame(sAboutDialog, dialog);
             }
         });
@@ -1066,6 +1087,205 @@ final class WelcomeGuide {
         if (!safelyShow(dialog)) {
             clearIfSame(sAboutDialog, dialog);
         }
+    }
+
+    /**
+     * 本地许可阅读弹窗：固定标题、语言切换与关闭按钮，仅正文区域滚动；正文使用可选择的纯文本，
+     * 默认中文，切换到另一语言后回到顶部。全部颜色取自 HomeTheme.Colors，随深浅主题变化。
+     */
+    private static void showLicenseDialog(final Activity a, final HomeTheme.Colors c) {
+        if (isActivityGone(a) || c == null) return;
+        dismissWeak(sLicenseDialog);
+        final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(true);
+        dialog.setCanceledOnTouchOutside(false);
+
+        final FrameLayout scrim = new FrameLayout(a);
+        scrim.setFitsSystemWindows(true);
+        scrim.setBackgroundColor(Color.TRANSPARENT);
+        scrim.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+
+        int screenW = a.getResources().getDisplayMetrics().widthPixels;
+        int screenH = a.getResources().getDisplayMetrics().heightPixels;
+        boolean narrow = screenW < dp(a, 360);
+        int padH = dp(a, narrow ? 16 : 22);
+        int side = Math.max(dp(a, 16), (screenW - dp(a, 560)) / 2);
+        int vertical = dp(a, screenH < dp(a, 520) ? 12 : 24);
+
+        final LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);
+        card.setBackground(roundedDrawable(c.card, dpF(a, 24f), dp(a, 1), c.border));
+        card.setElevation(dp(a, 14));
+
+        LinearLayout header = new LinearLayout(a);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(padH, dp(a, 6), dp(a, 10), dp(a, 4));
+
+        final TextView title = makeTextView(a, 18f, c.text,
+                Typeface.create("sans-serif-medium", Typeface.NORMAL), Gravity.CENTER_VERTICAL);
+        title.setMaxLines(1);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        header.addView(title, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        final TextView languageToggle = makeTextButton(a, c, "English", c.accent);
+        LinearLayout.LayoutParams toggleLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        toggleLp.leftMargin = dp(a, 8);
+        header.addView(languageToggle, toggleLp);
+        card.addView(header, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        card.addView(makeLicenseDivider(a, c, padH));
+
+        final ScrollView bodyScroll = new ScrollView(a);
+        bodyScroll.setFillViewport(false);
+        bodyScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        bodyScroll.setVerticalScrollBarEnabled(true);
+        bodyScroll.setScrollbarFadingEnabled(false);
+
+        final TextView bodyText = makeTextView(a, 14f, c.text,
+                Typeface.create("sans-serif", Typeface.NORMAL), Gravity.START);
+        bodyText.setTextIsSelectable(true);
+        bodyText.setLineSpacing(0f, 1.35f);
+        bodyText.setPadding(padH, dp(a, 14), padH, dp(a, 16));
+        bodyText.setHorizontallyScrolling(false);
+        bodyScroll.addView(bodyText, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT,
+                ScrollView.LayoutParams.WRAP_CONTENT));
+        card.addView(bodyScroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        card.addView(makeLicenseDivider(a, c, padH));
+
+        LinearLayout footer = new LinearLayout(a);
+        footer.setOrientation(LinearLayout.VERTICAL);
+        footer.setPadding(padH, dp(a, 12), padH, dp(a, 16));
+        final TextView closeButton = makePrimaryButton(a, c);
+        closeButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        footer.addView(closeButton, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        card.addView(footer, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        bindLicenseDialog(a, false, title, languageToggle, closeButton,
+                bodyScroll, bodyText);
+        languageToggle.setOnClickListener(new View.OnClickListener() {
+            private boolean english;
+
+            @Override
+            public void onClick(View v) {
+                english = !english;
+                bindLicenseDialog(a, english, title, languageToggle, closeButton,
+                        bodyScroll, bodyText);
+            }
+        });
+
+        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER);
+        cardLp.leftMargin = side;
+        cardLp.rightMargin = side;
+        cardLp.topMargin = vertical;
+        cardLp.bottomMargin = vertical;
+        scrim.addView(card, cardLp);
+
+        dialog.setContentView(scrim);
+        dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface unused) {
+                clearIfSame(sLicenseDialog, dialog);
+            }
+        });
+        sLicenseDialog = new WeakReference<Dialog>(dialog);
+        configureWindow(dialog, c);
+        if (!safelyShow(dialog)) {
+            clearIfSame(sLicenseDialog, dialog);
+        }
+    }
+
+    private static View makeLicenseDivider(Context context, HomeTheme.Colors c, int inset) {
+        View divider = new View(context);
+        divider.setBackgroundColor(c.track);
+        divider.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                Math.max(1, dp(context, 1)));
+        lp.leftMargin = inset;
+        lp.rightMargin = inset;
+        divider.setLayoutParams(lp);
+        return divider;
+    }
+
+    private static void bindLicenseDialog(Activity a, boolean english,
+            TextView title, TextView languageToggle, TextView closeButton,
+            ScrollView bodyScroll, TextView bodyText) {
+        title.setText(english ? "License Agreement" : "许可协议");
+        languageToggle.setText(english ? "中文" : "English");
+        languageToggle.setContentDescription(english
+                ? "Switch license language to Chinese"
+                : "切换许可协议语言为英文");
+        closeButton.setText(english ? "Close" : "关闭");
+        closeButton.setContentDescription(english ? "Close license dialog" : "关闭许可协议");
+        bodyText.setText(loadLicenseText(a, english));
+        bodyScroll.scrollTo(0, 0);
+    }
+
+    /**
+     * 仅从 APK 内置 assets 目录以 UTF-8 读取许可纯文本；文件已自带标题与条款，不额外拼接内容。
+     * 读取失败或内容为空时返回当前语言的明确错误提示，不联网、不抛出异常。
+     */
+    private static String loadLicenseText(Context context, boolean english) {
+        String assetName = english ? LICENSE_EN_ASSET : LICENSE_ZH_ASSET;
+        String displayName = "assets/" + assetName;
+        try (InputStream in = context.getAssets().open(assetName)) {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            byte[] chunk = new byte[4096];
+            int read;
+            while ((read = in.read(chunk)) != -1) {
+                buffer.write(chunk, 0, read);
+            }
+            String text = new String(buffer.toByteArray(), StandardCharsets.UTF_8);
+            if (text.length() > 0 && text.charAt(0) == 0xFEFF) {
+                text = text.substring(1);
+            }
+            text = text.replace("\r\n", "\n").replace('\r', '\n');
+            if (text.trim().length() == 0) {
+                return licenseAssetError(english, displayName, true);
+            }
+            return text;
+        } catch (IOException | RuntimeException ignored) {
+            return licenseAssetError(english, displayName, false);
+        }
+    }
+
+    private static String licenseAssetError(boolean english, String displayName, boolean empty) {
+        if (english) {
+            return (empty ? "The license file (" : "Unable to read the license file (")
+                    + displayName + (empty ? ") is empty. " : "). ")
+                    + "Please check that the app assets are complete and reopen this dialog.";
+        }
+        return (empty ? "许可文件（" : "无法读取许可文件（") + displayName
+                + (empty ? "）为空。" : "）。")
+                + "请确认应用资源完整后重新打开本弹窗。";
     }
 
     private static void showDonationDialog(final Activity a, final HomeTheme.Colors c) {

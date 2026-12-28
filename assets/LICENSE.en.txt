@@ -1,0 +1,44 @@
+QiQu Non-Commercial License 1.0
+© 2026 xmwy0712
+
+Personal parcel tracking is free. Donations are optional. The source is available for inspection. Commercial use, redistribution and reuse of protected code in other projects require prior written permission except as expressly allowed below.
+
+1. Scope
+
+To the extent authorized, xmwy0712 (the Licensor) licenses the accompanying version of QiQu, including its application, source code, bundled modules, documentation and original assets (the Software). This agreement does not retroactively change the terms of earlier versions. Third-party materials retain their own terms. No trademark, patent or third-party platform access rights are granted.
+
+2. Permitted uses
+
+Subject to these terms, you receive a worldwide, royalty-free, non-exclusive, non-transferable and non-sublicensable license for the copyright term of this version to:
+
+• Download, install, run and back up the Software for personal non-commercial purposes, including tracking your own personal parcels at work.
+• Read, copy, compile, debug and privately modify the source for personal non-commercial study, research and use. Preserve rights notices in copies.
+• Share official links, report issues and submit necessary patches through the official contribution process.
+• Independently develop and distribute non-commercial compatible modules at no charge using public interfaces. Identify them as third-party modules. Do not bundle unauthorized QiQu code, assets or signatures.
+
+3. Uses requiring prior written permission
+
+Obtain separate written authorization from the Licensor before you:
+
+• Use the Software for profit, commercial advantage or business operations, including internal business logistics, paid tracking, commercial integration, ad monetization, sale, rental or paid hosting. Free access for end users does not by itself make a use non-commercial.
+• Copy, port or adapt protected material beyond this license, including reuse in another project, or provide others with original, modified or rebranded versions, installers, source mirrors or online services based on the Software.
+
+Do not misrepresent authorship, remove or alter rights notices, impersonate official releases, forge official verification or imply unauthorized endorsement. Voluntary donations confer no commercial rights or additional features.
+
+4. Reserved rights and future versions
+
+This agreement does not limit acts permitted by law without authorization or actions allowed on GitHub under its terms, including viewing and forking. It claims no monopoly on ideas, principles or methods and does not prohibit independent implementations that respect others’ rights.
+
+Respective rights holders reserve all ungranted rights. Within the scope of its rights, the Licensor may separately license commercial uses, charge for distribution or change how future versions are released without revoking rights granted for this version.
+
+5. Risks and termination
+
+Platform pages may change. Tracking data may be delayed or incomplete. Check the latest platform notices. To the extent permitted by law, the Software is provided as is, without guarantees of continuous availability or accuracy. This clause does not exclude liability that cannot lawfully be excluded.
+
+This license ends if you fail to cure a breach within 30 days after receiving written notice. Unauthorized acts are outside the grant from the outset. Upon termination, stop uses relying on this license and delete the relevant copies unless otherwise provided by law.
+
+6. Contact and language
+
+Request a commercial licensing contact at https://github.com/xmwy0712/QiQu/issues without posting personal information, orders or trade secrets. Neither a request nor silence grants permission.
+
+The Chinese text controls in case of ambiguity, subject to mandatory applicable law.

@@ -18,6 +18,18 @@
 
 反馈问题时请注明设备型号、Android 版本、应用版本和操作步骤。请勿公开账号、订单、二维码、取件码、电话、地址或登录信息。
 
+## 使用许可与贡献 · Licensing and contributions
+
+齐取提供源码查阅，个人非商业使用免费。商业使用、转载安装包或复用受保护的代码须事先取得书面许可，协议明确允许的情形和法定权利除外。欢迎分享官方下载链接。
+
+Personal non-commercial use is free. Commercial use, redistribution and reuse of protected code require prior written permission unless the license or applicable law permits otherwise.
+
+- [非商业使用许可 / Non-Commercial License 1.0](LICENSE)
+- [版权声明 / Copyright notice](COPYRIGHT.md)
+- [贡献协议与确认步骤 / Contributor agreement and confirmation](CLA.md)
+
+提交代码前请阅读贡献协议。每位贡献者保留著作权，并在合并前单独确认允许项目商业使用和再许可。Please read the CLA before submitting code. Each author must confirm their grant in a separate pull request comment before merge.
+
 ## 本地构建
 
 本仓库根目录是 Android 应用模块。可在 Android Studio 中打开，使用 JDK 17、Gradle 8.9 和 Android SDK 35，执行 `gradle assembleDebug`。最低系统版本为 Android 8.0。
