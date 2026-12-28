@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "id": "jd",
+    "label": "京东",
+    "version": "1.0.0",
+    "author": "qiqu-official",
+    "trustTier": "official",
+    "signatureRef": "builtin:v1:jd",
+    "description": "京东官方订单列表一次性弹窗捕获样板（对齐 sync-core.js 与 0.1.24 内核）。"
+  },
+  "session": {
+    "mode": "default",
+    "processSuffix": "",
+    "userAgentProfile": "mobile",
+    "multiAccountCapable": true
+  },
+  "scope": {
+    "allowedDomains": ["jd.com"],
+    "startUrl": "https://order.jd.com/center/list.action",
+    "listHosts": ["order.jd.com"],
+    "listPathPattern": "^/center/list\\.action$",
+    "detailRules": [
+      {
+        "hosts": ["details.jd.com"],
+        "exact": true,
+        "pathPattern": "^/normal/item\\.action$"
+      },
+      {
+        "hosts": ["wl.jd.com"],
+        "exact": false,
+        "pathPattern": "^/track(?:\\.action)?(?:/|$)"
+      },
+      {
+        "hosts": ["track.jd.com"],
+        "exact": false,
+        "pathPattern": "^/(?:track|tracking|waybill|detail|$)"
+      },
+      {
+        "hosts": ["order.jd.com"],
+        "exact": false,
+        "pathPattern": "^/center/(?:orderDetail|order_detail|detail|order/)"
+      },
+      {
+        "hosts": ["m.jd.com"],
+        "exact": false,
+        "pathPattern": "^/order/(?:orderDetail|detail|track|logistics)"
+      }
+    ],
+    "loginHosts": [
+      "passport.jd.com",
+      "passport.m.jd.com",
+      "plogin.m.jd.com",
+      "login.jd.com"
+    ],
+    "loginPathPattern": "^/(?:uc/login|login|newlogin|passport)(?:[./_-]|$)",
+    "captchaHosts": [
+      "cfe.m.jd.com",
+      "verify.jd.com",
+      "aq.jd.com"
+    ],
+    "captchaPathPattern": "(?:^/captcha|^/verify|^/risk|^/challenge)"
+  },
+  "driver": {
+    "mode": "windowOpen",
+    "maxTargets": 5,
+    "scopeFilter": "current",
+    "safeActionLabels": ["订单详情", "查看物流", "物流跟踪", "查看跟踪", "京东物流跟踪"],
+    "safeCloseLabels": ["关闭", "返回", "返回列表", "返回订单"],
+    "cardHints": {
+      "selectorHints": [".order-item", "tbody[id^='tb-']"],
+      "singleOrderIdGuard": true,
+      "excludeTakeout": true
+    },
+    "windowOpenConfig": {
+      "singleEligibleOnly": true,
+      "allowOneShotNavigation": true,
+      "navigationTtlMs": 30000,
+      "allowedExtraQueryParams": ["PassKey"],
+      "clickLabel": "订单详情"
+    }
+  },
+  "extract": {
+    "recommendCutoffHeadings": ["猜你喜欢", "为你推荐", "推荐商品", "相关推荐"],
+    "carrierPromoNoiseWords": [],
+    "extraCurrentStatusKeywords": ["等待收货", "已完成仓库出库"],
+    "extraHistoryStatusKeywords": ["已完成", "已取消"],
+    "useKernelDefaults": true
+  }
+}

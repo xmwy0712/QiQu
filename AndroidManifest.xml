@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="cn.qiqu.pilot">
+
+    <uses-sdk
+        android:minSdkVersion="26"
+        android:targetSdkVersion="35" />
+
+    <!-- 唯一权限：联网加载三平台官方 HTTPS 页面。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:icon='@mipmap/ic_launcher'
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:debuggable="false"
+        android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true"
+        android:label="齐取原型"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="齐取原型"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 拼多多独立桌面窗口：非导出、独立 :pddDesktop 进程，不新增任何权限。 -->
+        <activity
+            android:name=".PddDesktopActivity"
+            android:exported="false"
+            android:label="拼多多桌面"
+            android:process=":pddDesktop"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+
+        <!-- 外部声明式模块槽位：非导出，每槽固定独立进程 :extra1..:extra8（由 AGY 提供 ExtraActivity）。 -->
+        <activity
+            android:name=".ExtraActivity$Slot1"
+            android:exported="false"
+            android:label="外部模块槽位 1"
+            android:process=":extra1"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name=".ExtraActivity$Slot2"
+            android:exported="false"
+            android:label="外部模块槽位 2"
+            android:process=":extra2"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name=".ExtraActivity$Slot3"
+            android:exported="false"
+            android:label="外部模块槽位 3"
+            android:process=":extra3"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name=".ExtraActivity$Slot4"
+            android:exported="false"
+            android:label="外部模块槽位 4"
+            android:process=":extra4"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name=".ExtraActivity$Slot5"
+            android:exported="false"
+            android:label="外部模块槽位 5"
+            android:process=":extra5"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name=".ExtraActivity$Slot6"
+            android:exported="false"
+            android:label="外部模块槽位 6"
+            android:process=":extra6"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name=".ExtraActivity$Slot7"
+            android:exported="false"
+            android:label="外部模块槽位 7"
+            android:process=":extra7"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name=".ExtraActivity$Slot8"
+            android:exported="false"
+            android:label="外部模块槽位 8"
+            android:process=":extra8"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
+        <!-- 内置副账号槽位：非导出，每槽固定独立进程 :builtin1..:builtin8，与外部槽位绝不共用槽。 -->
+        <activity
+            android:name=".BuiltinSlot$Slot1"
+            android:exported="false"
+            android:label="内置副账号槽位 1"
+            android:process=":builtin1"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+        <activity
+            android:name=".BuiltinSlot$Slot2"
+            android:exported="false"
+            android:label="内置副账号槽位 2"
+            android:process=":builtin2"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+        <activity
+            android:name=".BuiltinSlot$Slot3"
+            android:exported="false"
+            android:label="内置副账号槽位 3"
+            android:process=":builtin3"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+        <activity
+            android:name=".BuiltinSlot$Slot4"
+            android:exported="false"
+            android:label="内置副账号槽位 4"
+            android:process=":builtin4"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+        <activity
+            android:name=".BuiltinSlot$Slot5"
+            android:exported="false"
+            android:label="内置副账号槽位 5"
+            android:process=":builtin5"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+        <activity
+            android:name=".BuiltinSlot$Slot6"
+            android:exported="false"
+            android:label="内置副账号槽位 6"
+            android:process=":builtin6"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+        <activity
+            android:name=".BuiltinSlot$Slot7"
+            android:exported="false"
+            android:label="内置副账号槽位 7"
+            android:process=":builtin7"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+        <activity
+            android:name=".BuiltinSlot$Slot8"
+            android:exported="false"
+            android:label="内置副账号槽位 8"
+            android:process=":builtin8"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Qiqu.TranslucentOverlay" />
+    </application>
+
+</manifest>

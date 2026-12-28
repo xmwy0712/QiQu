@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "id": "pdd",
+    "label": "拼多多",
+    "version": "1.0.0",
+    "author": "qiqu-official",
+    "trustTier": "official",
+    "signatureRef": "builtin:v1:pdd",
+    "description": "拼多多独立桌面隔离进程与 SPA 弹层读取样板（对齐 sync-core.js 与 PddDesktopActivity.java）。"
+  },
+  "session": {
+    "mode": "isolatedDesktop",
+    "processSuffix": "pdd_desktop",
+    "userAgentProfile": "desktop",
+    "multiAccountCapable": true
+  },
+  "scope": {
+    "allowedDomains": ["yangkeduo.com", "pinduoduo.com"],
+    "startUrl": "https://mobile.yangkeduo.com/orders.html",
+    "listHosts": [
+      "mobile.yangkeduo.com",
+      "mobile.pinduoduo.com",
+      "www.yangkeduo.com"
+    ],
+    "listPathPattern": "^/orders\\.html$",
+    "detailRules": [
+      {
+        "hosts": [
+          "mobile.yangkeduo.com",
+          "www.yangkeduo.com",
+          "mobile.pinduoduo.com",
+          "www.pinduoduo.com"
+        ],
+        "exact": false,
+        "pathPattern": "^/(?:goods_express\\.html|order_detail\\.html|logistics\\.html)$"
+      }
+    ],
+    "loginHosts": [
+      "mms.pinduoduo.com",
+      "passport.yangkeduo.com",
+      "passport.pinduoduo.com"
+    ],
+    "loginPathPattern": "^/(?:login|signin|passport)(?:[./_-]|$)",
+    "captchaHosts": [
+      "verify.pinduoduo.com",
+      "captcha.pinduoduo.com"
+    ],
+    "captchaPathPattern": "(?:^/captcha|^/verify|^/risk|^/antispam|anti_content)"
+  },
+  "driver": {
+    "mode": "spaModal",
+    "maxTargets": 5,
+    "scopeFilter": "current",
+    "safeActionLabels": ["查看物流", "物流详情", "查看物流详情", "物流信息"],
+    "safeCloseLabels": ["关闭", "关闭弹窗", "关闭详情", "返回", "返回列表"],
+    "cardHints": {
+      "selectorHints": [".order-item", "[role='listitem']"],
+      "singleOrderIdGuard": true,
+      "excludeTakeout": false
+    },
+    "spaModalConfig": {
+      "secondaryMenuLabels": ["更多"],
+      "needsListReloadAfterFollow": true,
+      "closeAfterRead": true
+    }
+  },
+  "extract": {
+    "recommendCutoffHeadings": [
+      "猜你喜欢",
+      "为你推荐",
+      "为您推荐",
+      "推荐商品",
+      "精选推荐",
+      "热卖推荐",
+      "好物推荐",
+      "相关推荐",
+      "更多推荐",
+      "你可能喜欢",
+      "看了又看",
+      "大家都在买",
+      "相似推荐",
+      "更多好货",
+      "精选好物"
+    ],
+    "carrierPromoNoiseWords": [
+      "包邮",
+      "免邮",
+      "直发",
+      "秒发",
+      "次日达",
+      "隔日达",
+      "同款",
+      "专享",
+      "特惠",
+      "补贴",
+      "特卖",
+      "低价",
+      "领现金",
+      "立减",
+      "满减",
+      "券后",
+      "拼单",
+      "团购"
+    ],
+    "extraCurrentStatusKeywords": ["运输中", "待收货"],
+    "extraHistoryStatusKeywords": ["已评价", "待评价"],
+    "useKernelDefaults": true
+  }
+}

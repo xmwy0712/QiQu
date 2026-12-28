@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "id": "taobao",
+    "label": "淘宝",
+    "version": "1.0.0",
+    "author": "qiqu-official",
+    "trustTier": "official",
+    "signatureRef": "builtin:v1:taobao",
+    "description": "淘宝官方订单列表直链物流提取样板（对齐 sync-core.js 与 0.1.24 内核）。"
+  },
+  "session": {
+    "mode": "default",
+    "processSuffix": "",
+    "userAgentProfile": "mobile",
+    "multiAccountCapable": true
+  },
+  "scope": {
+    "allowedDomains": ["taobao.com"],
+    "startUrl": "https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm",
+    "listHosts": ["buyertrade.taobao.com"],
+    "listPathPattern": "^/trade/itemlist/list_bought_items\\.htm$",
+    "detailRules": [
+      {
+        "hosts": ["detail.i56.taobao.com"],
+        "exact": true,
+        "pathPattern": "^/trace/trace_detail\\.htm$"
+      },
+      {
+        "hosts": ["market.m.taobao.com"],
+        "exact": true,
+        "pathPattern": "^/app/dinamic/pc-trade-logistics/home\\.html$"
+      },
+      {
+        "hosts": [
+          "buyertrade.taobao.com",
+          "trade.taobao.com",
+          "wuliu.taobao.com",
+          "h5.m.taobao.com",
+          "m.taobao.com"
+        ],
+        "exact": false,
+        "pathPattern": "^/(?:trade/detail/|user/order_detail\\.htm$|user/logistics|wuliu/|logistics/)"
+      }
+    ],
+    "loginHosts": [
+      "login.taobao.com",
+      "passport.taobao.com",
+      "login.tmall.com",
+      "passport.tmall.com"
+    ],
+    "loginPathPattern": "^/(?:member/login|login|signin|passport)(?:[./_-]|$)",
+    "captchaHosts": [
+      "sec.taobao.com",
+      "baxia.taobao.com",
+      "punish.taobao.com"
+    ],
+    "captchaPathPattern": "(?:_____tmd_____|^/punish|^/sec/|^/captcha|^/verify)"
+  },
+  "driver": {
+    "mode": "directLink",
+    "maxTargets": 5,
+    "scopeFilter": "current",
+    "safeActionLabels": ["查看物流", "物流详情", "查看物流详情", "订单详情"],
+    "safeCloseLabels": ["关闭", "返回", "返回列表", "返回订单"],
+    "cardHints": {
+      "selectorHints": ["[data-order-id]", ".order-item", ".bought-table"],
+      "singleOrderIdGuard": true,
+      "excludeTakeout": true
+    },
+    "directLinkConfig": {
+      "preferLogisticsHost": "market.m.taobao.com",
+      "orderIdPattern": "^\\d{18,19}$"
+    }
+  },
+  "extract": {
+    "recommendCutoffHeadings": [
+      "猜你喜欢",
+      "为你推荐",
+      "推荐商品",
+      "精选推荐",
+      "热卖推荐",
+      "好物推荐",
+      "相关推荐",
+      "更多推荐",
+      "你可能喜欢",
+      "看了又看",
+      "大家都在买",
+      "相似推荐"
+    ],
+    "carrierPromoNoiseWords": [],
+    "extraCurrentStatusKeywords": ["卖家已发货"],
+    "extraHistoryStatusKeywords": ["交易成功", "交易关闭"],
+    "useKernelDefaults": true
+  }
+}
