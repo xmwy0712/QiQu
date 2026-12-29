@@ -1,8 +1,27 @@
+<div align="center">
+
 # 齐取 · QiQu
 
-在 Android 上集中查看淘宝、京东和拼多多的在途快递。打开齐取，你可以先看哪些包裹到了，再按取件地点安排一趟取件。
+**快递散落各处，取件一目了然。**
 
-[下载 Android 安装包](https://github.com/xmwy0712/QiQu/releases/latest) · [备用下载](https://update.xmwy0712.dpdns.org/qiqu/app/latest.apk)
+Android 8.0+ · 淘宝 / 京东 / 拼多多 · 多账号 · 非商业许可
+
+[**下载 Android 版**](https://update.xmwy0712.dpdns.org/qiqu/app/latest.apk)　·　[**官网互动演示**](https://update.xmwy0712.dpdns.org/qiqu/)　·　[GitHub Releases](https://github.com/xmwy0712/QiQu/releases/latest)　·　[反馈问题](https://github.com/xmwy0712/QiQu/issues)
+
+<a href="https://update.xmwy0712.dpdns.org/qiqu/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/night.png">
+    <img src="docs/desktop.png" alt="齐取官网互动演示，用示例包裹展示取件码、取件地点和运输状态" width="100%">
+  </picture>
+</a>
+
+</div>
+
+## 出门取件前，先看一眼齐取
+
+- **哪些到了？** 一键同步多个平台和账号，分开查看「运输中」和「待取件」。
+- **去哪儿取？** 按平台或相似取件位置分组，同一站点的取件码放在一起。
+- **怎么管理账号？** 在「模块管理」添加独立账号，也可以单独更新官方平台模块。
 
 ## 第一次使用
 
