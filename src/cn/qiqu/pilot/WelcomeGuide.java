@@ -3,6 +3,7 @@ package cn.qiqu.pilot;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.Application;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -24,6 +25,8 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.util.StateSet;
@@ -41,6 +44,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
@@ -49,8 +53,11 @@ import java.nio.charset.StandardCharsets;
 /**
  * 齐取唯一新手引导、关于弹窗与自愿支持入口。
  *
- * 引导首次展示即记入独立私有偏好，跳过、完成、返回等任何关闭方式都会保留记录；
- * 设置页可随时调用 show 重看，不受偏好限制。
+ * 全新安装首次从主应用打开时，先展示现有完整双语许可协议（默认中文，可切换英文，
+ * 不联网、不新增强制同意或拒绝退出）；许可弹窗真正展示成功后才记入独立私有偏好
+ * qiqu_welcome_guide/guide_seen，复用该状态识别老用户，升级不打扰且后续启动不重复。
+ * 用户主动关闭或点击继续后，再衔接原三步互动演示与第四页，不叠窗；生命周期销毁不触发后续弹窗。
+ * 副进程不触发首次自动弹窗；设置页可随时调用 show 与 about，行为保持不变。
  * 引导为四步互动演示：点选示例平台模拟登录、点示例按钮模拟同步、点待取件示例卡片查看
  * 示例取件码和位置，再点击下一步进入仅展示探索提示的第四页；全部为本地界面状态，不登录真实账号、不发起同步、不读取用户数据。
  * 支持作者按钮只在 APK 内 assets/donation.png 存在且可完整解码时创建，仅访问应用内置资源。
@@ -93,7 +100,7 @@ final class WelcomeGuide {
     private WelcomeGuide() {
     }
 
-    /** 首页首次启动时调用：仅在私有偏好尚未记录时展示一次，任何关闭方式都会记住。 */
+    /** 首页首次启动时调用：主进程且私有偏好未记录时先弹双语许可协议，主动关闭/继续后再接原引导。 */
     static void maybeShow(Activity a, HomeTheme.Colors c) {
         if (a == null) return;
         if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -106,9 +113,10 @@ final class WelcomeGuide {
             return;
         }
         if (isActivityGone(a)) return;
+        if (!isMainProcess(a)) return;
         if (hasSeenGuide(a)) return;
-        markGuideSeen(a);
-        showGuideDialog(a, resolveColors(a, c), true);
+        if (isAnyDialogShowing()) return;
+        showLicenseDialog(a, resolveColors(a, c), true);
     }
 
     /** 设置页随时重看引导，不检查首次启动偏好。 */
@@ -144,7 +152,42 @@ final class WelcomeGuide {
     }
 
     private static boolean isActivityGone(Activity a) {
-        return a == null || a.isFinishing() || a.isDestroyed();
+        return a == null || a.isFinishing() || a.isDestroyed() || a.isChangingConfigurations();
+    }
+
+    private static boolean isMainProcess(Context context) {
+        if (context == null) return false;
+        String packageName = context.getPackageName();
+        if (packageName == null || packageName.isEmpty()) return false;
+        String processName = readSelfProcessName();
+        return processName != null && packageName.equals(processName);
+    }
+
+    private static String readSelfProcessName() {
+        if (Build.VERSION.SDK_INT >= 28) {
+            try {
+                String name = Application.getProcessName();
+                if (name != null) {
+                    String trimmed = name.trim();
+                    if (!trimmed.isEmpty()) return trimmed;
+                }
+            } catch (RuntimeException ignored) {
+                // 无法从系统接口获取时回退读取 /proc/self/cmdline。
+            }
+        }
+        try (FileInputStream in = new FileInputStream("/proc/self/cmdline")) {
+            byte[] buf = new byte[256];
+            int read = in.read(buf);
+            if (read <= 0) return null;
+            int end = 0;
+            while (end < read && buf[end] != 0) {
+                end++;
+            }
+            String name = new String(buf, 0, end, StandardCharsets.UTF_8).trim();
+            return name.isEmpty() ? null : name;
+        } catch (IOException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     private static HomeTheme.Colors resolveColors(Activity a, HomeTheme.Colors c) {
@@ -176,19 +219,24 @@ final class WelcomeGuide {
 
     private static void showGuideDialog(
             final Activity a, final HomeTheme.Colors c, final boolean rememberOnDismiss) {
+        if (isActivityGone(a) || c == null) return;
+        dismissWeak(sLicenseDialog);
         dismissWeak(sGuideDialog);
         final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(true);
         dialog.setCanceledOnTouchOutside(false);
 
+        final boolean[] shown = new boolean[1];
+        final ActivityDestroyWatcher[] watcherHolder = new ActivityDestroyWatcher[1];
         final GuideFlow flow = new GuideFlow(a, c, dialog);
         dialog.setContentView(flow.buildView());
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
             public void onDismiss(DialogInterface unused) {
+                unregisterWatcher(watcherHolder);
                 flow.release();
-                if (rememberOnDismiss) {
+                if (rememberOnDismiss && shown[0]) {
                     markGuideSeen(a);
                 }
                 clearIfSame(sGuideDialog, dialog);
@@ -199,7 +247,18 @@ final class WelcomeGuide {
         if (!safelyShow(dialog)) {
             flow.release();
             clearIfSame(sGuideDialog, dialog);
+            return;
         }
+        shown[0] = true;
+        if (rememberOnDismiss) {
+            markGuideSeen(a);
+        }
+        watcherHolder[0] = watchActivityDestroy(a, new Runnable() {
+            @Override
+            public void run() {
+                dismissQuietly(dialog);
+            }
+        });
     }
 
     /**
@@ -937,9 +996,11 @@ final class WelcomeGuide {
     }
 
     private static void showAboutDialog(final Activity a, final HomeTheme.Colors c) {
+        if (isActivityGone(a) || c == null) return;
         dismissWeak(sAboutDialog);
         dismissWeak(sDonationDialog);
         dismissWeak(sLicenseDialog);
+        final ActivityDestroyWatcher[] watcherHolder = new ActivityDestroyWatcher[1];
         final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(true);
@@ -1077,6 +1138,7 @@ final class WelcomeGuide {
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
             public void onDismiss(DialogInterface unused) {
+                unregisterWatcher(watcherHolder);
                 dismissWeak(sDonationDialog);
                 dismissWeak(sLicenseDialog);
                 clearIfSame(sAboutDialog, dialog);
@@ -1086,7 +1148,14 @@ final class WelcomeGuide {
         configureWindow(dialog, c);
         if (!safelyShow(dialog)) {
             clearIfSame(sAboutDialog, dialog);
+            return;
         }
+        watcherHolder[0] = watchActivityDestroy(a, new Runnable() {
+            @Override
+            public void run() {
+                dismissQuietly(dialog);
+            }
+        });
     }
 
     /**
@@ -1094,12 +1163,39 @@ final class WelcomeGuide {
      * 默认中文，切换到另一语言后回到顶部。全部颜色取自 HomeTheme.Colors，随深浅主题变化。
      */
     private static void showLicenseDialog(final Activity a, final HomeTheme.Colors c) {
+        showLicenseDialog(a, c, false);
+    }
+
+    private static void showLicenseDialog(
+            final Activity a, final HomeTheme.Colors c, final boolean firstLaunchChain) {
         if (isActivityGone(a) || c == null) return;
+        if (firstLaunchChain && isAnyDialogShowing()) return;
         dismissWeak(sLicenseDialog);
-        final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
+        final boolean[] userClosed = new boolean[1];
+        final boolean[] shown = new boolean[1];
+        final boolean[] lifecycleDestroyed = new boolean[1];
+        final boolean[] chainHandled = new boolean[1];
+        final ActivityDestroyWatcher[] watcherHolder = new ActivityDestroyWatcher[1];
+        final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar) {
+            @Override
+            public void cancel() {
+                if (firstLaunchChain && !lifecycleDestroyed[0] && !isActivityGone(a)) {
+                    userClosed[0] = true;
+                }
+                super.cancel();
+            }
+        };
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(true);
         dialog.setCanceledOnTouchOutside(false);
+        dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
+            @Override
+            public void onCancel(DialogInterface unused) {
+                if (firstLaunchChain && !lifecycleDestroyed[0] && !isActivityGone(a)) {
+                    userClosed[0] = true;
+                }
+            }
+        });
 
         final FrameLayout scrim = new FrameLayout(a);
         scrim.setFitsSystemWindows(true);
@@ -1107,6 +1203,9 @@ final class WelcomeGuide {
         scrim.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (firstLaunchChain && !lifecycleDestroyed[0] && !isActivityGone(a)) {
+                    userClosed[0] = true;
+                }
                 dialog.dismiss();
             }
         });
@@ -1175,6 +1274,9 @@ final class WelcomeGuide {
         closeButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (firstLaunchChain && !lifecycleDestroyed[0] && !isActivityGone(a)) {
+                    userClosed[0] = true;
+                }
                 dialog.dismiss();
             }
         });
@@ -1185,7 +1287,7 @@ final class WelcomeGuide {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        bindLicenseDialog(a, false, title, languageToggle, closeButton,
+        bindLicenseDialog(a, false, firstLaunchChain, title, languageToggle, closeButton,
                 bodyScroll, bodyText);
         languageToggle.setOnClickListener(new View.OnClickListener() {
             private boolean english;
@@ -1193,7 +1295,7 @@ final class WelcomeGuide {
             @Override
             public void onClick(View v) {
                 english = !english;
-                bindLicenseDialog(a, english, title, languageToggle, closeButton,
+                bindLicenseDialog(a, english, firstLaunchChain, title, languageToggle, closeButton,
                         bodyScroll, bodyText);
             }
         });
@@ -1212,14 +1314,33 @@ final class WelcomeGuide {
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
             public void onDismiss(DialogInterface unused) {
+                unregisterWatcher(watcherHolder);
                 clearIfSame(sLicenseDialog, dialog);
+                if (firstLaunchChain && shown[0] && userClosed[0]
+                        && !lifecycleDestroyed[0] && !chainHandled[0]
+                        && !isActivityGone(a) && !isAnyDialogShowing()) {
+                    chainHandled[0] = true;
+                    showGuideDialog(a, c, true);
+                }
             }
         });
         sLicenseDialog = new WeakReference<Dialog>(dialog);
         configureWindow(dialog, c);
         if (!safelyShow(dialog)) {
             clearIfSame(sLicenseDialog, dialog);
+            return;
         }
+        shown[0] = true;
+        if (firstLaunchChain) {
+            markGuideSeen(a);
+        }
+        watcherHolder[0] = watchActivityDestroy(a, new Runnable() {
+            @Override
+            public void run() {
+                lifecycleDestroyed[0] = true;
+                dismissQuietly(dialog);
+            }
+        });
     }
 
     private static View makeLicenseDivider(Context context, HomeTheme.Colors c, int inset) {
@@ -1235,7 +1356,7 @@ final class WelcomeGuide {
         return divider;
     }
 
-    private static void bindLicenseDialog(Activity a, boolean english,
+    private static void bindLicenseDialog(Activity a, boolean english, boolean firstLaunchChain,
             TextView title, TextView languageToggle, TextView closeButton,
             ScrollView bodyScroll, TextView bodyText) {
         title.setText(english ? "License Agreement" : "许可协议");
@@ -1243,8 +1364,15 @@ final class WelcomeGuide {
         languageToggle.setContentDescription(english
                 ? "Switch license language to Chinese"
                 : "切换许可协议语言为英文");
-        closeButton.setText(english ? "Close" : "关闭");
-        closeButton.setContentDescription(english ? "Close license dialog" : "关闭许可协议");
+        if (firstLaunchChain) {
+            closeButton.setText(english ? "Continue" : "继续");
+            closeButton.setContentDescription(english
+                    ? "Continue to guide"
+                    : "继续进入使用指南");
+        } else {
+            closeButton.setText(english ? "Close" : "关闭");
+            closeButton.setContentDescription(english ? "Close license dialog" : "关闭许可协议");
+        }
         bodyText.setText(loadLicenseText(a, english));
         bodyScroll.scrollTo(0, 0);
     }
@@ -1289,10 +1417,12 @@ final class WelcomeGuide {
     }
 
     private static void showDonationDialog(final Activity a, final HomeTheme.Colors c) {
+        if (isActivityGone(a) || c == null) return;
         final Bitmap bitmap = decodeDonationBitmap(a);
         if (bitmap == null) return;
         dismissWeak(sDonationDialog);
 
+        final ActivityDestroyWatcher[] watcherHolder = new ActivityDestroyWatcher[1];
         final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(true);
@@ -1381,6 +1511,7 @@ final class WelcomeGuide {
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
             public void onDismiss(DialogInterface unused) {
+                unregisterWatcher(watcherHolder);
                 clearIfSame(sDonationDialog, dialog);
             }
         });
@@ -1388,7 +1519,14 @@ final class WelcomeGuide {
         configureWindow(dialog, c);
         if (!safelyShow(dialog)) {
             clearIfSame(sDonationDialog, dialog);
+            return;
         }
+        watcherHolder[0] = watchActivityDestroy(a, new Runnable() {
+            @Override
+            public void run() {
+                dismissQuietly(dialog);
+            }
+        });
     }
 
     /** 只有 assets/donation.png 存在且能完整解码为宽高均大于 0 的位图时才视为有效。 */
@@ -1548,15 +1686,41 @@ final class WelcomeGuide {
     }
 
     private static boolean safelyShow(Dialog dialog) {
+        if (dialog == null) return false;
         try {
             dialog.show();
+            if (!dialog.isShowing()) {
+                return false;
+            }
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+        try {
             Window window = dialog.getWindow();
             if (window != null) {
                 window.setLayout(
                         WindowManager.LayoutParams.MATCH_PARENT,
                         WindowManager.LayoutParams.MATCH_PARENT);
             }
-            return true;
+        } catch (RuntimeException ignored) {
+            // 已成功展示的窗口布局微调失败不视为未展示成功。
+        }
+        return true;
+    }
+
+    private static boolean isAnyDialogShowing() {
+        return isDialogShowing(sGuideDialog)
+                || isDialogShowing(sAboutDialog)
+                || isDialogShowing(sDonationDialog)
+                || isDialogShowing(sLicenseDialog);
+    }
+
+    private static boolean isDialogShowing(WeakReference<Dialog> ref) {
+        if (ref == null) return false;
+        Dialog dialog = ref.get();
+        if (dialog == null) return false;
+        try {
+            return dialog.isShowing();
         } catch (RuntimeException ignored) {
             return false;
         }
@@ -1564,7 +1728,10 @@ final class WelcomeGuide {
 
     private static void dismissWeak(WeakReference<Dialog> ref) {
         if (ref == null) return;
-        Dialog dialog = ref.get();
+        dismissQuietly(ref.get());
+    }
+
+    private static void dismissQuietly(Dialog dialog) {
         if (dialog == null) return;
         try {
             if (dialog.isShowing()) {
@@ -1578,6 +1745,87 @@ final class WelcomeGuide {
     private static void clearIfSame(WeakReference<Dialog> ref, Dialog dialog) {
         if (ref != null && ref.get() == dialog) {
             ref.clear();
+        }
+    }
+
+    private static ActivityDestroyWatcher watchActivityDestroy(Activity activity, Runnable onDestroyed) {
+        if (activity == null || onDestroyed == null) return null;
+        Application app = activity.getApplication();
+        if (app == null) return null;
+        ActivityDestroyWatcher watcher = new ActivityDestroyWatcher(app, activity, onDestroyed);
+        try {
+            app.registerActivityLifecycleCallbacks(watcher);
+            return watcher;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private static void unregisterWatcher(ActivityDestroyWatcher[] holder) {
+        if (holder == null || holder.length == 0) return;
+        ActivityDestroyWatcher watcher = holder[0];
+        holder[0] = null;
+        if (watcher != null) {
+            watcher.unregister();
+        }
+    }
+
+    /** 监听宿主 Activity 销毁，及时关闭弹窗并注销回调，避免 WindowLeaked 或销毁期续弹。 */
+    private static final class ActivityDestroyWatcher implements Application.ActivityLifecycleCallbacks {
+        private final Application app;
+        private final WeakReference<Activity> targetRef;
+        private final Runnable onDestroyed;
+        private boolean registered = true;
+
+        ActivityDestroyWatcher(Application app, Activity target, Runnable onDestroyed) {
+            this.app = app;
+            this.targetRef = new WeakReference<Activity>(target);
+            this.onDestroyed = onDestroyed;
+        }
+
+        void unregister() {
+            if (!registered) return;
+            registered = false;
+            try {
+                app.unregisterActivityLifecycleCallbacks(this);
+            } catch (RuntimeException ignored) {
+                // 忽略重复注销或系统异常。
+            }
+        }
+
+        @Override
+        public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+        }
+
+        @Override
+        public void onActivityStarted(Activity activity) {
+        }
+
+        @Override
+        public void onActivityResumed(Activity activity) {
+        }
+
+        @Override
+        public void onActivityPaused(Activity activity) {
+        }
+
+        @Override
+        public void onActivityStopped(Activity activity) {
+        }
+
+        @Override
+        public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
+        }
+
+        @Override
+        public void onActivityDestroyed(Activity activity) {
+            Activity target = targetRef.get();
+            if (target == null || activity == target) {
+                unregister();
+                if (activity == target) {
+                    onDestroyed.run();
+                }
+            }
         }
     }
 
