@@ -53,11 +53,11 @@ import java.nio.charset.StandardCharsets;
 /**
  * 齐取唯一新手引导、关于弹窗与自愿支持入口。
  *
- * 全新安装首次从主应用打开时，先展示现有完整双语许可协议（默认中文，可切换英文，
- * 不联网、不新增强制同意或拒绝退出）；许可弹窗真正展示成功后才记入独立私有偏好
- * qiqu_welcome_guide/guide_seen，复用该状态识别老用户，升级不打扰且后续启动不重复。
- * 用户主动关闭或点击继续后，再衔接原三步互动演示与第四页，不叠窗；生命周期销毁不触发后续弹窗。
- * 副进程不触发首次自动弹窗；设置页可随时调用 show 与 about，行为保持不变。
+ * 首启隐私政策与许可协议确认由 PrivacyGate 独立处理；用户点击同意后进入原流程。
+ * 全新安装首次从主应用打开时，隐私政策已同意且私有偏好 qiqu_welcome_guide/guide_seen 未记录时
+ * 直接展示四步互动演示（不再二次弹出许可协议），展示成功后记录 guide_seen；老用户不重播。
+ * 副进程不触发首次自动弹窗；设置页可随时调用 show 与 about，关于弹窗提供隐私政策阅读与撤回、
+ * 许可协议阅读及可选自愿支持入口。
  * 引导为四步互动演示：点选示例平台模拟登录、点示例按钮模拟同步、点待取件示例卡片查看
  * 示例取件码和位置，再点击下一步进入仅展示探索提示的第四页；全部为本地界面状态，不登录真实账号、不发起同步、不读取用户数据。
  * 支持作者按钮只在 APK 内 assets/donation.png 存在且可完整解码时创建，仅访问应用内置资源。
@@ -100,7 +100,7 @@ final class WelcomeGuide {
     private WelcomeGuide() {
     }
 
-    /** 首页首次启动时调用：主进程且私有偏好未记录时先弹双语许可协议，主动关闭/继续后再接原引导。 */
+    /** 首页首次启动时调用：隐私政策已同意、主进程且私有偏好未记录时直接弹出四步互动引导，不再二次显示许可。 */
     static void maybeShow(Activity a, HomeTheme.Colors c) {
         if (a == null) return;
         if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -114,9 +114,10 @@ final class WelcomeGuide {
         }
         if (isActivityGone(a)) return;
         if (!isMainProcess(a)) return;
+        if (!PrivacyGate.isAccepted(a)) return;
         if (hasSeenGuide(a)) return;
         if (isAnyDialogShowing()) return;
-        showLicenseDialog(a, resolveColors(a, c), true);
+        showGuideDialog(a, resolveColors(a, c), true);
     }
 
     /** 设置页随时重看引导，不检查首次启动偏好。 */
@@ -135,7 +136,7 @@ final class WelcomeGuide {
         showGuideDialog(a, resolveColors(a, c), false);
     }
 
-    /** 设置页打开关于弹窗：齐取、应用版本、作者版权、许可协议与可选的自愿支持入口。 */
+    /** 设置页打开关于弹窗：齐取、应用版本、作者版权、隐私政策、许可协议与可选的自愿支持入口。 */
     static void about(Activity a, HomeTheme.Colors c) {
         if (a == null) return;
         if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -220,6 +221,7 @@ final class WelcomeGuide {
     private static void showGuideDialog(
             final Activity a, final HomeTheme.Colors c, final boolean rememberOnDismiss) {
         if (isActivityGone(a) || c == null) return;
+        PrivacyGate.dismissDialogs();
         dismissWeak(sLicenseDialog);
         dismissWeak(sGuideDialog);
         final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
@@ -997,6 +999,7 @@ final class WelcomeGuide {
 
     private static void showAboutDialog(final Activity a, final HomeTheme.Colors c) {
         if (isActivityGone(a) || c == null) return;
+        PrivacyGate.dismissDialogs();
         dismissWeak(sAboutDialog);
         dismissWeak(sDonationDialog);
         dismissWeak(sLicenseDialog);
@@ -1083,10 +1086,30 @@ final class WelcomeGuide {
         content.addView(copyright, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        TextView privacy = makeSecondaryButton(a, c, "隐私政策");
+        LinearLayout.LayoutParams privacyLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        privacyLp.topMargin = dp(a, 16);
+        privacy.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                PrivacyGate.showPrivacyPolicyDialog(a, c, new Runnable() {
+                    @Override
+                    public void run() {
+                        dismissWeak(sGuideDialog);
+                        dismissWeak(sDonationDialog);
+                        dismissWeak(sLicenseDialog);
+                        dismissQuietly(dialog);
+                    }
+                });
+            }
+        });
+        content.addView(privacy, privacyLp);
+
         TextView license = makeSecondaryButton(a, c, "许可协议");
         LinearLayout.LayoutParams licenseLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        licenseLp.topMargin = dp(a, 16);
+        licenseLp.topMargin = dp(a, 12);
         license.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1139,6 +1162,7 @@ final class WelcomeGuide {
             @Override
             public void onDismiss(DialogInterface unused) {
                 unregisterWatcher(watcherHolder);
+                PrivacyGate.dismissDialogs();
                 dismissWeak(sDonationDialog);
                 dismissWeak(sLicenseDialog);
                 clearIfSame(sAboutDialog, dialog);
@@ -1712,7 +1736,8 @@ final class WelcomeGuide {
         return isDialogShowing(sGuideDialog)
                 || isDialogShowing(sAboutDialog)
                 || isDialogShowing(sDonationDialog)
-                || isDialogShowing(sLicenseDialog);
+                || isDialogShowing(sLicenseDialog)
+                || PrivacyGate.isDialogShowing();
     }
 
     private static boolean isDialogShowing(WeakReference<Dialog> ref) {

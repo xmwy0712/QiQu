@@ -493,6 +493,21 @@ public class MainActivity extends Activity {
             onDesktopStartupBlocked(startupBlocked);
             return;
         }
+        if (hasHomeDashboard()) {
+            if (!PrivacyGate.isAccepted(this)) {
+                privacyGateActive = true;
+                homeThemeId = HomeTheme.loadThemeId(this);
+                homeThemeMode = HomeTheme.loadThemeMode(this);
+                homeTheme = HomeTheme.getTheme(homeThemeId);
+                homeColors = HomeTheme.colors(this, homeThemeId, homeThemeMode);
+                PrivacyGate.show(this, homeColors);
+                registerBackCallback();
+                return;
+            }
+            if (PrivacyGate.consumeJustAcceptedRecreate(this)) {
+                savedInstanceState = null;
+            }
+        }
         // 仅主应用首页窗口读取主题/模式与独立布局偏好；内置副账号与拼多多桌面窗口不加载偏好。
         if (hasHomeDashboard()) {
             homeThemeId = HomeTheme.loadThemeId(this);
@@ -564,10 +579,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean privacyGateActive;
+
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (!hasHomeDashboard() || outState == null) return;
+        if (privacyGateActive || !hasHomeDashboard() || outState == null) return;
         outState.putLong(STATE_RUN_SEQ, runSeq);
         outState.putStringArray(STATE_ROW_TEXTS, platformRowTexts.clone());
         outState.putIntArray(STATE_ROW_COLORS, platformRowColors.clone());
@@ -702,6 +719,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         activityResumed = true;
+        if (privacyGateActive) return;
         resumeSyncArcade();
         if (hasHomeDashboard()) {
             refreshHomeModulesUi();
@@ -721,6 +739,7 @@ public class MainActivity extends Activity {
     protected void onPostResume() {
         super.onPostResume();
         activityResumed = true;
+        if (privacyGateActive) return;
         if (restoreModuleManagerOnResume && !isDesktopWindow() && singleSitePlatformIndex() < 0) {
             restoreModuleManagerOnResume = false;
             if (moduleManager != null && isModuleEditingAllowed()) {
@@ -752,6 +771,7 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (privacyGateActive) return;
         homeWindowFocused = hasFocus && hasHomeDashboard() && !destroying;
         updateHomeSyncMotion();
         if (hasFocus && welcomeGuideEligibleLaunch && !welcomeGuideMaybeShowDone) {
@@ -763,6 +783,10 @@ public class MainActivity extends Activity {
     protected void onPause() {
         activityResumed = false;
         homeWindowFocused = false;
+        if (privacyGateActive) {
+            super.onPause();
+            return;
+        }
         updateHomeSyncMotion();
         if (!awaitingPddSyncResult && !awaitingExtraSlotResult) {
             pauseSyncArcade();
@@ -780,6 +804,10 @@ public class MainActivity extends Activity {
     protected void onStop() {
         activityResumed = false;
         homeWindowFocused = false;
+        if (privacyGateActive) {
+            super.onStop();
+            return;
+        }
         updateHomeSyncMotion();
         pauseSyncArcade();
         super.onStop();
@@ -790,6 +818,11 @@ public class MainActivity extends Activity {
         destroying = true;
         activityResumed = false;
         homeWindowFocused = false;
+        PrivacyGate.onHostDestroy(this);
+        if (privacyGateActive) {
+            super.onDestroy();
+            return;
+        }
         restoreModuleManagerOnResume = false;
         welcomeGuideEligibleLaunch = false;
         removeWelcomeGuideLayoutListener();
@@ -869,6 +902,10 @@ public class MainActivity extends Activity {
     }
 
     private void handleSystemBack() {
+        if (privacyGateActive) {
+            PrivacyGate.exitWithoutConsent(this);
+            return;
+        }
         if (isDesktopWindow() && isDesktopAutoSyncLaunch()) {
             cancelAllForUserAction(true);
             onDesktopSyncFinished(true);
