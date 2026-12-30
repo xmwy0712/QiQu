@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>齐取</title>
+  <link rel="stylesheet" href="styles/shared.css">
+  <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body class="popup-page">
+  <div class="popup-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="icons/icon48.png" alt="" width="24" height="24">
+        <h1>齐取</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="pending-count" class="pending-count">待取 0 件</span>
+        <span id="transit-count" class="sr-only">在途 0 件</span>
+        <button id="open-manage-btn" class="btn btn-secondary btn-small" type="button">打开清单</button>
+        <a id="open-dashboard-link" class="btn btn-primary btn-small" href="dashboard.html" target="_blank" rel="noopener" title="打开新版独立本机快递首页">快递首页</a>
+      </div>
+    </header>
+
+    <main class="popup-main">
+      <section class="sync-section" aria-labelledby="sync-title">
+        <div class="page-head">
+          <h2 id="sync-title" class="section-title">待收货同步</h2>
+          <a id="open-settings-link" class="btn btn-ghost btn-small" href="settings.html" target="_blank" rel="noopener noreferrer">平台设置</a>
+        </div>
+        <p class="hint"><span id="sync-badge" class="sync-badge">淘宝 · 京东 · 拼多多</span></p>
+        <button id="sync-btn" class="btn btn-primary btn-wide sync-btn" type="button">一键同步三家</button>
+        <button id="debug-btn" class="btn btn-secondary btn-wide debug-btn" type="button">调试模式 · 每家最近5笔</button>
+        <p class="hint debug-hint">仅调试：不读取、不写入正式清单；每家最多5笔，结果只在独立页内存保留，关页即清。</p>
+        <p id="sync-hint" class="hint">首次点击请求三个购物站点授权，随后在独立标签页自动同步；关闭本弹窗不影响。</p>
+        <div id="sync-message" class="notice notice-error" role="alert" hidden></div>
+        <div id="debug-message" class="notice notice-error" role="alert" hidden></div>
+      </section>
+
+      <section class="import-section" aria-labelledby="scan-title">
+        <div class="page-head">
+          <h2 id="scan-title" class="section-title">当前页</h2>
+          <span id="page-badge" class="page-badge is-checking">检查页面…</span>
+        </div>
+        <p id="page-hint" class="hint" aria-live="polite">正在识别当前标签页…</p>
+        <div class="scan-actions">
+          <button id="scan-btn" class="btn btn-primary" type="button" disabled>扫描本页</button>
+          <button id="selection-btn" class="btn btn-secondary" type="button" disabled>读取选中</button>
+        </div>
+      </section>
+
+      <div id="message" class="alert" role="alert" hidden></div>
+
+      <section id="paste-panel" class="paste-section" aria-labelledby="paste-title">
+        <h2 id="paste-title" class="section-title">粘贴导入</h2>
+        <label class="sr-only" for="paste-input">粘贴一件包裹的物流文字</label>
+        <textarea id="paste-input" class="paste-input" rows="3" maxlength="20000" spellcheck="false" autocomplete="off" placeholder="粘贴一件包裹的物流文字"></textarea>
+        <div class="paste-actions">
+          <span class="hint paste-hint">仅生成预览，确认后保存</span>
+          <button id="parse-btn" class="btn btn-secondary" type="button">生成预览</button>
+        </div>
+      </section>
+
+      <section id="preview-panel" class="preview-panel" aria-labelledby="preview-title" hidden>
+        <div class="preview-head">
+          <div>
+            <h2 id="preview-title">确认预览</h2>
+            <p class="hint">可修改后再保存。</p>
+          </div>
+          <button id="cancel-preview-btn" class="btn btn-ghost btn-small" type="button">取消</button>
+        </div>
+        <div id="preview-notices" class="preview-notices"></div>
+        <div id="preview-list" class="preview-list"></div>
+        <div class="preview-actions">
+          <button id="save-btn" class="btn btn-primary btn-wide" type="button">确认保存</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="popup-privacy">仅存本机，不联网</footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <datalist id="carrier-options">
+    <option value="顺丰速运"></option>
+    <option value="京东物流"></option>
+    <option value="韵达快递"></option>
+    <option value="中通快递"></option>
+    <option value="圆通速递"></option>
+    <option value="申通快递"></option>
+    <option value="极兔速递"></option>
+    <option value="邮政EMS"></option>
+    <option value="德邦快递"></option>
+    <option value="菜鸟速递"></option>
+    <option value="丰网速运"></option>
+    <option value="百世快递"></option>
+    <option value="宅急送"></option>
+    <option value="跨越速运"></option>
+    <option value="安能物流"></option>
+  </datalist>
+
+  <script src="core/qiqu-core.js"></script>
+  <script src="adapters/page.js"></script>
+  <script src="lib/sync-core.js"></script>
+  <script src="lib/platform-settings.js"></script>
+  <script src="lib/storage.js"></script>
+  <script src="lib/ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

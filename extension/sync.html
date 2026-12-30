@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>齐取 · 三家同步</title>
+  <link rel="stylesheet" href="styles/shared.css">
+  <link rel="stylesheet" href="styles/sync.css">
+</head>
+<body class="sync-page">
+  <div class="sync-shell">
+    <header class="sync-topbar">
+      <div class="brand">
+        <img class="brand-logo" src="icons/icon48.png" alt="" width="24" height="24">
+        <h1>齐取</h1>
+        <span class="sync-page-name">三家同步</span>
+      </div>
+      <div class="sync-top-actions">
+        <button id="start-btn" class="btn btn-primary" type="button" hidden>开始同步三家</button>
+        <button id="stop-btn" class="btn btn-secondary" type="button" disabled>停止同步</button>
+        <a id="settings-link" class="btn btn-secondary" href="settings.html" target="_blank" rel="noopener noreferrer">平台设置</a>
+        <button id="manage-btn" class="btn btn-primary" type="button">查看清单</button>
+      </div>
+    </header>
+
+    <main class="sync-main">
+      <section class="sync-summary" aria-labelledby="summary-title">
+        <div class="summary-head">
+          <div class="summary-title-wrap">
+            <span id="overall-pill" class="overall-pill">尚未开始</span>
+            <h2 id="summary-title">淘宝 / 京东 / 拼多多待收货同步</h2>
+          </div>
+          <p id="overall-meta" class="hint">点击弹窗“一键同步三家”后会自动开始。</p>
+        </div>
+        <div id="summary-counts" class="summary-counts"></div>
+        <p id="limits-hint" class="hint"></p>
+      </section>
+
+      <div id="global-message" class="notice notice-warn" role="alert" hidden></div>
+
+      <section id="platform-list" class="platform-list" aria-label="分平台同步进度"></section>
+
+      <section class="sync-notes" aria-labelledby="notes-title">
+        <h2 id="notes-title" class="section-title">本次未完成原因</h2>
+        <div id="incomplete-list" class="incomplete-list"></div>
+      </section>
+
+      <p class="sync-privacy">只读取已授权购物页面中可见的待收货物流、取件码与取件位置，解析后的高置信记录自动合并到本机清单；不保存页面原文、订单号或链接参数。</p>
+    </main>
+
+    <div id="toast" class="toast toast-fixed" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="core/qiqu-core.js"></script>
+  <script src="lib/sync-core.js"></script>
+  <script src="lib/platform-settings.js"></script>
+  <script src="lib/storage.js"></script>
+  <script src="lib/ui.js"></script>
+  <script src="lib/sync-engine.js"></script>
+  <script src="sync.js"></script>
+</body>
+</html>

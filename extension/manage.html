@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>齐取 · 取件清单</title>
+  <link rel="stylesheet" href="styles/shared.css">
+  <link rel="stylesheet" href="styles/manage.css">
+</head>
+<body class="manage-page">
+  <div class="manage-shell">
+    <header class="manage-toolbar">
+      <div class="brand">
+        <img class="brand-logo" src="icons/icon48.png" alt="" width="24" height="24">
+        <h1>齐取</h1>
+      </div>
+
+      <div class="filter-tabs" role="tablist" aria-label="按状态筛选">
+        <button id="tab-pending" class="filter-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="list-region" data-filter="pending" tabindex="0">待取<span id="count-pending" class="tab-count">0</span></button>
+        <button id="tab-transit" class="filter-tab" type="button" role="tab" aria-selected="false" aria-controls="list-region" data-filter="transit" tabindex="-1">在途<span id="count-transit" class="tab-count">0</span></button>
+        <button id="tab-picked" class="filter-tab" type="button" role="tab" aria-selected="false" aria-controls="list-region" data-filter="picked" tabindex="-1">已取<span id="count-picked" class="tab-count">0</span></button>
+        <button id="tab-all" class="filter-tab" type="button" role="tab" aria-selected="false" aria-controls="list-region" data-filter="all" tabindex="-1">全部<span id="count-all" class="tab-count">0</span></button>
+      </div>
+
+      <p id="list-hint" class="list-hint" aria-live="polite">按站点集中展示；默认隐藏取件码</p>
+
+      <div class="toolbar-tools">
+        <div class="group-switch" role="group" aria-label="分组方式">
+          <button id="group-platform" class="segment-btn is-active" type="button" data-group="platform" aria-pressed="true">按平台</button>
+          <button id="group-point" class="segment-btn" type="button" data-group="pickupPoint" aria-pressed="false">按取件点</button>
+        </div>
+        <button id="hide-all-btn" class="btn btn-secondary btn-small" type="button" hidden>全部隐藏</button>
+      </div>
+    </header>
+
+    <main class="manage-main">
+      <!-- 兼容既有测试的计数节点，不显示在界面中 -->
+      <div hidden aria-hidden="true">
+        <span id="hero-pending">0</span>
+        <span id="hero-transit">0</span>
+        <span id="hero-picked">0</span>
+      </div>
+
+      <section id="list-region" role="tabpanel" aria-labelledby="tab-pending">
+        <div id="list-root" class="list-root"></div>
+        <div id="empty-root" class="empty-root" hidden></div>
+      </section>
+    </main>
+
+    <footer class="manage-footer">仅存本机，不联网，不同步</footer>
+
+    <div id="toast" class="toast toast-fixed" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="core/qiqu-core.js"></script>
+  <script src="lib/storage.js"></script>
+  <script src="lib/ui.js"></script>
+  <script src="manage.js"></script>
+</body>
+</html>

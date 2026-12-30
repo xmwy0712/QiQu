@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>齐取 · 平台设置与隐私指引</title>
+  <link rel="stylesheet" href="styles/shared.css">
+  <link rel="stylesheet" href="styles/settings.css">
+</head>
+<body class="settings-page">
+  <div class="settings-shell">
+    <header class="settings-topbar">
+      <div class="settings-brand">
+        <img class="brand-logo" src="icons/icon48.png" alt="" width="24" height="24">
+        <h1>齐取</h1>
+        <span class="settings-subtitle">平台设置与隐私指引</span>
+      </div>
+      <div class="settings-top-actions">
+        <a id="open-sync-link" class="btn btn-secondary btn-small" href="sync.html" target="_blank" rel="noopener noreferrer">打开同步页</a>
+      </div>
+    </header>
+
+    <main class="settings-main">
+      <section class="settings-card" aria-labelledby="platforms-title">
+        <div class="settings-card-head">
+          <h2 id="platforms-title">同步平台管理</h2>
+          <button id="reset-default-btn" class="btn btn-secondary btn-small" type="button">恢复默认（全选）</button>
+        </div>
+        <p class="settings-lead">选择“一键同步”与同步页启动时参与读取的平台（默认三站全选，设置自动保存在本机）。未勾选平台将明确标为跳过，绝不会自动打开页面或申请对应站点权限。</p>
+
+        <div class="platform-toggle-list" role="group" aria-label="同步平台开关">
+          <label class="platform-toggle-item" data-platform-row="taobao" for="toggle-taobao">
+            <span class="platform-toggle-main">
+              <span class="platform-toggle-title-row">
+                <span class="platform-toggle-name">淘宝 / 天猫</span>
+                <span id="perm-taobao" class="platform-tag platform-tag-perm">按需授权</span>
+              </span>
+              <span class="platform-toggle-desc">读取当前浏览器已登录的淘宝、天猫待收货物流、取件码与取件点。</span>
+            </span>
+            <input id="toggle-taobao" class="platform-switch" type="checkbox" data-platform="taobao" checked>
+          </label>
+
+          <label class="platform-toggle-item" data-platform-row="jd" for="toggle-jd">
+            <span class="platform-toggle-main">
+              <span class="platform-toggle-title-row">
+                <span class="platform-toggle-name">京东</span>
+                <span id="perm-jd" class="platform-tag platform-tag-perm">按需授权</span>
+              </span>
+              <span class="platform-toggle-desc">读取当前浏览器已登录的京东待收货订单物流与取件信息。</span>
+            </span>
+            <input id="toggle-jd" class="platform-switch" type="checkbox" data-platform="jd" checked>
+          </label>
+
+          <label class="platform-toggle-item" data-platform-row="pdd" for="toggle-pdd">
+            <span class="platform-toggle-main">
+              <span class="platform-toggle-title-row">
+                <span class="platform-toggle-name">拼多多</span>
+                <span class="platform-tag platform-tag-risk">登录风控提醒</span>
+                <span id="perm-pdd" class="platform-tag platform-tag-perm">按需授权</span>
+              </span>
+              <span class="platform-toggle-desc">拼多多网页端风控较严，如担心触发验证或重新登录，可在此关闭自动同步。</span>
+            </span>
+            <input id="toggle-pdd" class="platform-switch" type="checkbox" data-platform="pdd" checked>
+          </label>
+        </div>
+
+        <div id="empty-warning" class="settings-alert" role="alert" hidden>当前未选择任何同步平台。“一键同步”和同步页启动会被拦截，不会自动访问任何购物站点；请至少勾选一个平台。</div>
+        <div id="save-error" class="settings-alert settings-alert-error" role="alert" hidden></div>
+
+        <div class="settings-status-bar">
+          <span id="selection-summary">当前已选 3 个平台：淘宝、京东、拼多多</span>
+          <span id="save-status" class="settings-save-status" role="status" aria-live="polite">设置保存在本机</span>
+        </div>
+      </section>
+
+      <section class="settings-card settings-card-warn" aria-labelledby="pdd-risk-title">
+        <h2 id="pdd-risk-title">拼多多登录与风控风险提示</h2>
+        <ul class="settings-list">
+          <li>拼多多网页端风控较为严格，自动打开订单页、翻页或短时间频繁拉取，可能触发滑块/人机验证、重新登录、网页端受限或账号异常风控提示。</li>
+          <li>若你介意账号风控风险，可在上方关闭“拼多多”开关：关闭后一键同步与同步页启动都会跳过拼多多，绝不自动打开拼多多页面，也不申请其站点权限。</li>
+          <li>关闭拼多多自动同步后，仍可在自己正常浏览单件物流页时使用弹窗“扫描本页”或“读取选中”，或复制文字通过“粘贴导入”手动录入。</li>
+          <li>同步中如遇登录或人机验证，齐取会立即暂停自动读取并保留该标签页交由你手动完成，绝不绕过验证或自动提交登录表单。</li>
+        </ul>
+      </section>
+
+      <section class="settings-card" aria-labelledby="account-title">
+        <h2 id="account-title">浏览器当前登录账号说明</h2>
+        <ul class="settings-list">
+          <li>齐取直接复用你当前 Chrome 浏览器配置文件中已登录的淘宝/天猫、京东、拼多多网页会话，在本次同步创建的只读标签页里读取页面可见的待收货物流与取件信息。</li>
+          <li>齐取不会索取、读取、保存或上传你的账号密码、登录凭据或 Cookie。</li>
+          <li>如需切换账号或隔离主力账号环境，请使用独立的 Chrome 用户配置文件；若某个平台尚未登录，同步页会提示“需要登录”并将登录页切到前台供你手动登录。</li>
+        </ul>
+      </section>
+
+      <section class="settings-card" aria-labelledby="usage-title">
+        <h2 id="usage-title">如何使用</h2>
+        <ol class="settings-steps">
+          <li>在上方“同步平台管理”中勾选需要参与同步的平台（默认全选），改动会自动保存在本机。</li>
+          <li>确认当前浏览器已登录对应购物网站账号（如未登录，可在同步提示“需要登录”后按页面引导登录，再点“登录后重试”）。</li>
+          <li>点击浏览器工具栏的齐取图标，点“一键同步”；首次或新勾选平台时会弹出浏览器站点授权确认，确认后在独立同步标签页自动读取待收货包裹，关闭弹窗不影响进度，请保持同步页开启。</li>
+          <li>如个别包裹需要补充，或某平台已关闭自动同步，可在物流详情页使用弹窗的“扫描本页”“读取选中”，或复制单件物流文字使用“粘贴导入”核对预览后保存。</li>
+          <li>同步完成后可在弹窗点击“打开清单”或在同步页点击“查看清单”，集中管理待取包裹、取件码与取件位置。</li>
+        </ol>
+      </section>
+
+      <section class="settings-card" aria-labelledby="permissions-title">
+        <h2 id="permissions-title">权限用途与安全边界</h2>
+        <ul class="settings-list">
+          <li><strong>按站点可选主机权限（仅淘宝/天猫、京东、拼多多相关域名）</strong>：仅在你点击同步或单平台手动重试时按需申请，且只申请已选平台或所重试单个平台的权限；未选平台不申请、不自动访问；不申请全网通配权限。</li>
+          <li><strong>标签页与按需只读脚本（tabs / scripting / activeTab）</strong>：用于在用户主动触发后创建本次同步标签页并只读提取可见待收货物流与取件码，或响应弹窗“扫描本页 / 读取选中”；只读不改单、不提交表单；同步完成后自动关闭本次新建的列表/详情页，登录或验证页保留交还用户。</li>
+          <li><strong>本机存储（storage）</strong>：使用本机 storage.local 持久化保存取件清单与平台开关设置；使用临时 storage.session 保存当前同步页与运行锁状态。</li>
+          <li><strong>无后台常驻与无外部脚本</strong>：无后台静默定时抓取，所有脚本与样式均打包在扩展本地，不加载外部脚本。</li>
+        </ul>
+      </section>
+
+      <section class="settings-card" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">结果保存在本机</h2>
+        <ul class="settings-list">
+          <li>所有同步和手动导入的包裹记录以及你的平台开关设置，均仅保存在本机浏览器的 chrome.storage.local 中，不上传云端、无自建后端、无第三方统计埋点。</li>
+          <li>清单仅保存白名单必要字段（平台、承运商、运单号、取件码、取件点、状态、轨迹摘要与物流节点），不保存网页原文、订单号或链接参数。</li>
+          <li>随时可在扩展内清理记录，或通过卸载扩展与清除浏览器扩展数据彻底移除全部本机信息。</li>
+        </ul>
+      </section>
+
+      <section class="settings-card" aria-labelledby="debug-history-title">
+        <h2 id="debug-history-title">历史调试说明</h2>
+        <ul class="settings-list">
+          <li>弹窗内的“调试模式 · 每家最近5笔”仅用于排查页面结构变化或解析问题：不读取也不写入正式取件清单，每家最多读取最近 5 笔。</li>
+          <li>调试结果仅暂存在独立调试标签页的内存中，关闭页面即自动清空，不会持久化保留历史调试记录、网页原文或订单号。</li>
+          <li>正式同步页显示的“本次未完成原因”也仅用于当前页面实时提示，不会写入持久化运行日志。</li>
+        </ul>
+      </section>
+
+      <section class="settings-card" aria-labelledby="about-title">
+        <h2 id="about-title">关于与开源仓库</h2>
+        <dl class="settings-kv">
+          <dt>扩展名称</dt>
+          <dd>齐取 Chrome MV3 扩展（版本 <span id="ext-version">2.1</span>）</dd>
+          <dt>作者</dt>
+          <dd>xmwy0712</dd>
+          <dt>仓库链接</dt>
+          <dd>GitHub · xmwy0712/QiQu</dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="settings-footer">齐取 · 仅存本机，按需只读授权，不联网上传</footer>
+  </div>
+
+  <script src="lib/sync-core.js"></script>
+  <script src="lib/platform-settings.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

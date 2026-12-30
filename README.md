@@ -8,6 +8,8 @@ Android 8.0+ · 淘宝 / 京东 / 拼多多 · 多账号 · 非商业许可
 
 [**下载 Android 版**](https://update.xmwy0712.dpdns.org/qiqu/app/latest.apk)　·　[**官网互动演示**](https://update.xmwy0712.dpdns.org/qiqu/)　·　[GitHub Releases](https://github.com/xmwy0712/QiQu/releases/latest)　·　[反馈问题](https://github.com/xmwy0712/QiQu/issues)
 
+**浏览器版**　[下载 Edge / Chrome 插件 2.1.0](https://github.com/xmwy0712/QiQu/releases/tag/web-v2.1.0)　·　[安装说明与源码](./extension/)
+
 <a href="https://update.xmwy0712.dpdns.org/qiqu/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/night.png">

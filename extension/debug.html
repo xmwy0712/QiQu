@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>齐取 · 历史订单调试模式 · 历史详情修复版 1226</title>
+  <link rel="stylesheet" href="styles/shared.css">
+  <link rel="stylesheet" href="styles/sync.css">
+  <link rel="stylesheet" href="styles/debug.css">
+</head>
+<body class="sync-page debug-page">
+  <div class="sync-shell">
+    <header class="sync-topbar">
+      <div class="brand">
+        <img class="brand-logo" src="icons/icon48.png" alt="" width="24" height="24">
+        <h1>齐取</h1>
+        <span class="sync-page-name">历史订单调试</span>
+        <span class="debug-tag">调试模式 · 历史详情修复版 1226</span>
+      </div>
+      <div class="sync-top-actions">
+        <button id="start-btn" class="btn btn-primary" type="button">开始调试读取</button>
+        <button id="stop-btn" class="btn btn-secondary" type="button" disabled>停止</button>
+        <button id="copy-report-btn" class="btn btn-secondary" type="button">复制脱敏诊断报告</button>
+      </div>
+    </header>
+
+    <main class="sync-main">
+      <section class="sync-summary" aria-labelledby="summary-title">
+        <div class="summary-head">
+          <div class="summary-title-wrap">
+            <span id="overall-pill" class="overall-pill">尚未开始</span>
+            <h2 id="summary-title">历史订单调试模式 · 每家最近5笔</h2>
+          </div>
+          <p id="overall-meta" class="hint">点击弹窗“调试模式 · 每家最近5笔”后会自动开始，也可点击本页“开始调试读取”。</p>
+        </div>
+        <div id="summary-counts" class="summary-counts"></div>
+        <p id="limits-hint" class="hint"></p>
+      </section>
+
+      <div class="debug-privacy" role="note">
+        <strong>调试模式与正式同步隔离：</strong>不读取、不写入、不清空正式清单；结果只在当前页面内存保留，关闭页面即清空。
+        每家从“全部订单”默认最新顺序最多读取 5 笔历史实物订单，不点击待收货或任何交易动作。
+        历史取件码默认遮挡，仅作记录，不可用于取件。无可用标识但有明确轨迹时仅展示可证实的最新节点与时间（仅轨迹、无取件码），不生成运单、不持久化。
+      </div>
+
+      <div id="global-message" class="notice notice-warn" role="alert" hidden></div>
+
+      <section id="platform-list" class="platform-list" aria-label="分平台历史订单调试结果"></section>
+
+      <section class="sync-notes" aria-labelledby="notes-title">
+        <h2 id="notes-title" class="section-title">未完成原因与提示</h2>
+        <div id="incomplete-list" class="incomplete-list"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast toast-fixed" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="core/qiqu-core.js"></script>
+  <script src="lib/sync-core.js"></script>
+  <script src="lib/debug-core.js"></script>
+  <script src="lib/ui.js"></script>
+  <script src="lib/sync-engine.js"></script>
+  <script src="lib/debug-engine.js"></script>
+  <script src="debug.js"></script>
+</body>
+</html>

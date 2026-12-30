@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "齐取",
+  "short_name": "齐取",
+  "version": "2.1.0",
+  "description": "本机整理淘宝、天猫、京东、拼多多的取件码与物流状态；支持本人页面一键同步三家待收货物流，仅在本机处理，不上传数据。",
+  "minimum_chrome_version": "102",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*.taobao.com/*",
+    "https://*.jd.com/*",
+    "https://*.yangkeduo.com/*",
+    "https://*.pinduoduo.com/*"
+  ],
+  "action": {
+    "default_title": "齐取 · 整理取件码",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

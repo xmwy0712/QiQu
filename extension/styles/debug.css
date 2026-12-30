@@ -1,0 +1,213 @@
+/* 齐取 · 历史订单调试模式页面（仅调试页与内存展示） */
+.debug-page .sync-shell {
+  max-width: 1120px;
+}
+
+.debug-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px dashed #B58A45;
+  border-radius: 4px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.debug-privacy {
+  padding: 10px 12px;
+  border: 1px dashed #B58A45;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.debug-privacy strong {
+  font-weight: 600;
+}
+
+.debug-platform-card .platform-head {
+  flex-wrap: wrap;
+}
+
+.debug-platform-counts {
+  row-gap: 4px;
+}
+
+.debug-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.debug-orders-empty,
+.debug-orders-pending {
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+.debug-order-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.debug-order-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  background: #F4F7FD;
+}
+
+.debug-order-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.debug-order-status {
+  font-size: 12px;
+}
+
+.debug-order-note {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.debug-packages {
+  display: flex;
+  flex-direction: column;
+}
+
+.debug-package {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px dashed var(--line-soft);
+}
+
+.debug-package:first-child {
+  border-top: 0;
+}
+
+.debug-package-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.debug-package-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.debug-package-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.debug-package-state.is-ok {
+  background: #E8F6F2;
+  color: #0B6B57;
+}
+
+.debug-package-state.is-no-pickup-code {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.debug-package-state.is-no-logistics,
+.debug-package-state.is-recognition-failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.debug-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.debug-label {
+  flex: 0 0 64px;
+  color: var(--ink-2);
+}
+
+.debug-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.debug-code-value-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.debug-code-text {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.debug-code-text[data-masked="true"] {
+  color: var(--ink-2);
+}
+
+.debug-code-toggle {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.debug-code-warning {
+  flex: 1 1 100%;
+  font-size: 12px;
+  color: var(--warning);
+}
+
+.debug-code-missing {
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .debug-order-note {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+
+  .debug-field {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .debug-label {
+    flex-basis: auto;
+  }
+}
